@@ -12,6 +12,8 @@ export function slugify(text: string): string {
     // Strip accents so "Café" becomes "cafe" rather than "caf".
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
+    .replace(/^-+/, "")
+    .slice(0, 80)
+    // Last, because the cut can land on a hyphen and an address may not end in one.
+    .replace(/-+$/, "");
 }

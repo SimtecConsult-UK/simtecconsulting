@@ -11,7 +11,7 @@ import { BodyEditor } from "./BodyEditor";
 import { deletePost, savePost, type PostInput } from "./actions";
 import { LIMITS, postTooLong } from "./limits";
 import { blocksLength } from "../../../lib/blog/html";
-import { slugify } from "../../../lib/blog/slug";
+import { slugify } from "../../../lib/slug";
 import { SITE_HOST } from "../../../lib/sections";
 import { BUCKETS } from "../../../lib/supabase/storage";
 import type { BlogBlock } from "../../../lib/blog/types";

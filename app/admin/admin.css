@@ -662,6 +662,48 @@
   color: var(--cms-ghost);
 }
 
+/* A policy's Markdown, and the page it makes. The preview borrows the public
+   page's own styles (components/legal/legal.css), minus the card's frame. */
+.cms-markdown {
+  display: block;
+  width: 100%;
+  min-height: 520px;
+  padding: 24px 22px;
+  border: 0;
+  outline: 0;
+  resize: vertical;
+  background: none;
+  color: var(--cms-ink);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.cms-markdown:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--cms-teal);
+}
+
+.lg-p.cms-policy-preview {
+  padding: 28px;
+  background: none;
+  max-height: 75vh;
+  overflow-y: auto;
+  --lg-accent: #0fae9a;
+  --lg-accent-deep: #0b8d7d;
+}
+
+.cms-policy-preview .lg-p-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.cms-detail-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 10px;
+}
+
 /* ── Upload slots ────────────────────────────────────────────────────────── */
 
 .cms-drop {

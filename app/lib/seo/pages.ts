@@ -1,4 +1,3 @@
-import { POLICY_COUNT } from "../legal/catalog";
 import { ROUTES } from "../sections";
 import type { PageSchemaType } from "./types";
 
@@ -17,8 +16,8 @@ import type { PageSchemaType } from "./types";
  *
  * Deliberately absent:
  *  - `/blog/<post>` — each post carries its own panel in the Newsletter editor.
- *  - `/policies/<policy>` — thirty pages generated from the signed PDFs; their
- *    titles come from the documents and should not drift from them.
+ *  - `/policies/<policy>` — each policy carries its own search description in the
+ *    Policies editor.
  *  - `/discovery` and `/terms-2` — both excluded from search in app/robots.ts,
  *    so there is nothing for a search listing to change.
  */
@@ -77,9 +76,10 @@ export const SEO_PAGES: SeoPage[] = [
     id: "policies",
     path: ROUTES.policies,
     name: "Policies",
-    blurb: "The policy browser. The individual policies come from the signed PDFs.",
+    blurb: "The list of policies at /policies. Each one is edited in Policies.",
     fallbackTitle: "Policies — Simtec",
-    fallbackDescription: `The ${POLICY_COUNT} policies that govern how Simtec Consult operates, each reviewed annually and available to download.`,
+    fallbackDescription: 
+      "The policies that govern how Simtec Consult operates, each reviewed annually and available to download.",
     defaultSchemaType: "CollectionPage",
   },
   {

@@ -12,6 +12,19 @@ import { STORAGE_PUBLIC_PREFIX } from "./app/lib/supabase/storage";
 const supabaseHost = SUPABASE_URL ? new URL(SUPABASE_URL).hostname : undefined;
 
 const nextConfig: NextConfig = {
+  /**
+   * Policies used to have a separate PDF each at /policies/<name>.pdf. The PDF is
+   * now made from the page, so an old link opens the current policy instead.
+   */
+  async redirects() {
+    return [
+      {
+        source: "/policies/:slug([a-z0-9-]+)\\.pdf",
+        destination: "/policies/:slug",
+        permanent: true,
+      },
+    ];
+  },
   images: {
     remotePatterns: supabaseHost
       ? [

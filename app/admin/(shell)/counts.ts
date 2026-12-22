@@ -34,6 +34,7 @@ async function countRows(
 
 export const countPosts = cache(() => countRows("posts"));
 export const countCaseStudies = cache(() => countRows("case_studies"));
+export const countPolicies = cache(() => countRows("policies"));
 
 /**
  * Unread rather than total: this badge says what needs looking at, and a

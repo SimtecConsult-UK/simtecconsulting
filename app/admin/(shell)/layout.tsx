@@ -2,7 +2,7 @@ import { requireEditor } from "../../lib/auth";
 import { TEAM_SLOTS } from "../../lib/homepage/types";
 import { SEO_PAGES } from "../../lib/seo/pages";
 import { isSupabaseConfigured } from "../../lib/supabase/config";
-import { countCaseStudies, countPosts, countUnreadSubmissions } from "./counts";
+import { countCaseStudies, countPolicies, countPosts, countUnreadSubmissions } from "./counts";
 import { NotConnected } from "./NotConnected";
 import { Sidebar } from "./Sidebar";
 
@@ -33,9 +33,10 @@ export default async function ShellLayout({
   }
 
   const editor = await requireEditor();
-  const [posts, caseStudies, submissions] = await Promise.all([
+  const [posts, caseStudies, policies, submissions] = await Promise.all([
     countPosts(),
     countCaseStudies(),
+    countPolicies(),
     countUnreadSubmissions(),
   ]);
 
@@ -46,6 +47,7 @@ export default async function ShellLayout({
         counts={{
           "/admin/newsletter": posts,
           "/admin/case-studies": caseStudies,
+          "/admin/policies": policies,
           // Fixed: the tiles the section draws and the pages the site has,
           // neither of them something an editor adds to, so a constant rather
           // than a query. The hero is one of a kind and so has no number — see

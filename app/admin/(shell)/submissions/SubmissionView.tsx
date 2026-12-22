@@ -2,7 +2,7 @@ import Link from "next/link";
 import { DeleteSubmission } from "./DeleteSubmission";
 import { DownloadBrief } from "./DownloadBrief";
 import { BriefPaper } from "../../../discovery/BriefPaper";
-import { briefFileName } from "../../../discovery/printBrief";
+import { briefFileName } from "../../../discovery/briefFileName";
 import { formatSubmittedAt, type Submission } from "./data";
 import { buildReviewData, padSectionNumber, SECTIONS } from "../../../discovery/data";
 import { ReviewValueView } from "../../../discovery/ReviewValue";
