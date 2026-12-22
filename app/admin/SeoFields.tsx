@@ -72,9 +72,9 @@ export function SearchPreview({
 
 /**
  * The web address, as a read-only path or an editable slug behind a fixed
- * prefix. Both SEO panels show one; only the newsletter's can be typed in.
+ * prefix. Both SEO panels show one, and so does a new policy.
  */
-function AddressField({
+export function AddressField({
   prefix,
   slug,
   help,

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { COOKIE_POLICY_SLUG } from "../lib/legal/catalog";
+import { policyHref } from "../lib/sections";
 import { useModalOverlay } from "../hooks/useModalOverlay";
 import {
   OPEN_COOKIE_SETTINGS_EVENT,
@@ -15,7 +17,7 @@ import {
 const PRIMARY = "#2dd4bf";
 
 /** The policy that explains what we do with personal data. */
-const DATA_POLICY = "/policies/data-protection-and-retention-policy";
+const DATA_POLICY = policyHref(COOKIE_POLICY_SLUG);
 
 type ChoiceButtonsProps = {
   onChoose: (choice: ConsentChoice) => void;

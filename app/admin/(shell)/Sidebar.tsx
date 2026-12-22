@@ -10,6 +10,7 @@ const SECTIONS = [
   { href: "/admin/case-studies", label: "Case studies" },
   { href: "/admin/hero", label: "Hero" },
   { href: "/admin/team", label: "Team" },
+  { href: "/admin/policies", label: "Policies" },
   { href: "/admin/seo", label: "SEO & AI" },
   { href: "/admin/submissions", label: "Submissions" },
 ];
@@ -17,8 +18,8 @@ const SECTIONS = [
 type SidebarProps = {
   email: string;
   /**
-   * The number beside a section. Newsletter, Case studies, Team and SEO & AI
-   * show how many items they hold; Submissions shows how many are unread, so it
+   * The number beside a section. Newsletter, Case studies, Team, Policies and
+   * SEO & AI show how many items they hold; Submissions shows how many are unread, so it
    * drops to zero once they have all been opened.
    *
    * A section that is one of a kind — the Hero — supplies nothing and gets no

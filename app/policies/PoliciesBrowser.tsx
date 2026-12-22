@@ -2,19 +2,20 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { POLICY_CATEGORIES, POLICY_COUNT } from "../lib/legal/catalog";
 import { ROUTES, policyHref } from "../lib/sections";
 import { ArrowIcon } from "../components/ArrowIcon";
 import { SearchIcon } from "../components/legal/icons";
+import type { PolicyGroup } from "../lib/legal/types";
 
 /** Handover screen 1c-index: browse and choose one of the policies. */
-export function PoliciesBrowser() {
+export function PoliciesBrowser({ groups: allGroups }: { groups: PolicyGroup[] }) {
+  const total = allGroups.reduce((count, group) => count + group.policies.length, 0);
   const [category, setCategory] = useState<string | null>(null);
   const [query, setQuery] = useState("");
 
   const groups = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return POLICY_CATEGORIES.filter(
+    return allGroups.filter(
       (group) => category === null || group.id === category
     )
       .map((group) => ({
@@ -26,7 +27,7 @@ export function PoliciesBrowser() {
           : group.policies,
       }))
       .filter((group) => group.policies.length > 0);
-  }, [category, query]);
+  }, [allGroups, category, query]);
 
   return (
     <>
@@ -41,7 +42,7 @@ export function PoliciesBrowser() {
           <h1 className="lg-x-title">Policies</h1>
 
           <p className="lg-x-intro">
-            The {POLICY_COUNT} documents below govern how Simtec operates. Each
+            The {total} documents below govern how Simtec operates. Each
             is reviewed annually, versioned, and available to download as a PDF.
           </p>
 
@@ -64,9 +65,9 @@ export function PoliciesBrowser() {
                 aria-pressed={category === null}
                 onClick={() => setCategory(null)}
               >
-                All {POLICY_COUNT}
+                All {total}
               </button>
-              {POLICY_CATEGORIES.map((group) => (
+              {allGroups.map((group) => (
                 <button
                   key={group.id}
                   type="button"
@@ -111,7 +112,13 @@ export function PoliciesBrowser() {
             </section>
           ))}
 
-          {groups.length === 0 && (
+          {total === 0 && (
+            <div className="lg-x-empty">
+              <strong>No policies are published at the moment.</strong>
+            </div>
+          )}
+
+          {total > 0 && groups.length === 0 && (
             <div className="lg-x-empty">
               <strong>No policies match “{query.trim()}”.</strong>
               <p>
@@ -126,7 +133,7 @@ export function PoliciesBrowser() {
                 >
                   clear the filters
                 </button>{" "}
-                to see all {POLICY_COUNT} documents.
+                to see all {total} documents.
               </p>
             </div>
           )}

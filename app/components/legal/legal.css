@@ -137,12 +137,30 @@
   flex: none;
   margin-top: 9px;
 }
+.lg-num {
+  flex: none;
+  min-width: 18px;
+  color: var(--lg-accent-deep);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.lg-list-words {
+  min-width: 0;
+}
+.lg-list-nested {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 11px;
+}
 .lg-list-item strong,
+.lg-table strong,
 .lg-para strong {
   color: var(--lg-ink);
   font-weight: 600;
 }
 .lg-para a,
+.lg-table a,
 .lg-list-item a {
   font-weight: 600;
   color: var(--lg-accent);
@@ -150,6 +168,7 @@
   overflow-wrap: anywhere;
 }
 .lg-para a:hover,
+.lg-table a:hover,
 .lg-list-item a:hover {
   text-decoration: underline;
 }
@@ -177,10 +196,6 @@
   flex-direction: column;
   gap: 8px;
 }
-.lg-t .lg-callout {
-  border-left: 2px solid var(--lg-accent);
-  padding: 20px 24px;
-}
 .lg-p .lg-callout {
   border: 1px solid var(--lg-tint-border);
   border-radius: 10px;
@@ -195,9 +210,6 @@
 }
 .lg-callout .lg-eyebrow {
   color: var(--lg-accent-deep);
-}
-.lg-t .lg-callout .lg-eyebrow {
-  color: var(--lg-accent);
 }
 
 .lg-table-scroll {
@@ -441,6 +453,11 @@
   text-decoration: none;
   flex: none;
   transition: background 150ms ease;
+}
+button.lg-download-btn {
+  font-family: inherit;
+  border: 0;
+  cursor: pointer;
 }
 .lg-download-btn:hover {
   background: #12302d;
@@ -868,4 +885,119 @@
   padding: 0;
   cursor: pointer;
   text-decoration: underline;
+}
+
+/* ── a policy as a PDF ─────────────────────────────────────────────────────
+   "Download PDF" prints the page (see DownloadPolicy), so this is the layout of
+   the document people save: the policy alone, on white, under the logo. */
+
+.lg-print-logo {
+  display: none;
+}
+
+@media print {
+  /* Everything around the document: nav, footer, cookie notice. */
+  body:has(> main.lg-p) > :not(main),
+  main.lg-p .lg-crumbs,
+  main.lg-p .lg-download-btn,
+  main.lg-p .lg-band-spacer,
+  main.lg-p .lg-p-side {
+    display: none !important;
+  }
+
+  body:has(> main.lg-p) {
+    background: #ffffff !important;
+  }
+  main.lg-p {
+    padding: 0;
+    background: none;
+  }
+  main.lg-p .lg-print-logo {
+    display: block;
+    width: 110px;
+    height: auto;
+    margin-bottom: 12px;
+  }
+  main.lg-p .lg-band {
+    padding: 0 0 20px;
+    background: none;
+  }
+  main.lg-p .lg-band-inner {
+    max-width: none;
+    gap: 12px;
+  }
+  main.lg-p .lg-p-title {
+    font-size: 30px;
+    line-height: 1.1;
+    max-width: none;
+  }
+  main.lg-p .lg-p-content {
+    padding: 0;
+  }
+  main.lg-p .lg-p-grid {
+    display: block;
+    max-width: none;
+  }
+  main.lg-p .lg-p-card {
+    /* Browsers will not break some flex columns across pages. */
+    display: block;
+    padding: 20px 0 0;
+    border: 0;
+    border-top: 1px solid var(--lg-rule);
+    border-radius: 0;
+  }
+  main.lg-p .lg-p-section,
+  main.lg-p .lg-p-lede,
+  main.lg-p .lg-list {
+    display: block;
+  }
+  main.lg-p .lg-p-section,
+  main.lg-p .lg-p-lede,
+  main.lg-p .lg-p-foot {
+    margin-bottom: 22px;
+  }
+  main.lg-p .lg-p-section > *,
+  main.lg-p .lg-p-lede > * {
+    margin-top: 0;
+    margin-bottom: 9px;
+  }
+  main.lg-p .lg-p-h2 {
+    font-size: 18px;
+  }
+  main.lg-p .lg-p-section > .lg-h3 {
+    margin-top: 16px;
+    font-size: 15px;
+  }
+  main.lg-p .lg-para,
+  main.lg-p .lg-p-lede .lg-para,
+  main.lg-p .lg-callout p,
+  main.lg-p .lg-details,
+  main.lg-p .lg-list-item {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  main.lg-p .lg-list-item {
+    margin-bottom: 5px;
+  }
+  main.lg-p .lg-dot {
+    margin-top: 7px;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  main.lg-p .lg-table {
+    min-width: 0;
+    font-size: 11.5px;
+  }
+  main.lg-p .lg-table-scroll {
+    overflow: visible;
+  }
+  main.lg-p .lg-table thead {
+    display: table-header-group;
+  }
+  main.lg-p :is(.lg-p-h2, .lg-h3) {
+    break-after: avoid;
+  }
+  main.lg-p :is(.lg-list-item, .lg-table tr, .lg-callout, .lg-p-foot) {
+    break-inside: avoid;
+  }
 }

@@ -1,43 +1,66 @@
-import type { Block, Run } from "../../lib/legal/types";
+import { Fragment } from "react";
+import { plainText } from "../../lib/legal/markdown";
+import type { Block, ListItem, Run } from "../../lib/legal/types";
 
 /** Runs concatenate directly — the spacing is already baked into each run. */
 export function Runs({ runs }: { runs: Run[] }) {
   return (
     <>
       {runs.map((run, i) => {
-        if (run.href) {
-          return (
-            <a key={i} href={run.href} target="_blank" rel="noopener noreferrer">
-              {run.t}
-            </a>
-          );
-        }
-        if (run.b) {
-          return <strong key={i}>{run.t}</strong>;
-        }
-        return <span key={i}>{run.t}</span>;
+        if (run.t === "\n") return <br key={i} />;
+
+        let words: React.ReactNode = run.t;
+        if (run.i) words = <em>{words}</em>;
+        if (run.b) words = <strong>{words}</strong>;
+        if (!run.href) return <Fragment key={i}>{words}</Fragment>;
+
+        // Another site opens beside this one; an email or a page here does not.
+        const external = /^https?:/i.test(run.href);
+        return (
+          <a
+            key={i}
+            href={run.href}
+            {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          >
+            {words}
+          </a>
+        );
       })}
     </>
   );
 }
 
 /** Keeps single-token cells such as a date from breaking at their hyphens. */
-function noWrap(cell: string) {
-  return cell.length <= 14 && !cell.includes(" ") ? "lg-nowrap" : undefined;
+function noWrap(cell: Run[]) {
+  const text = plainText(cell);
+  return text.length <= 14 && !text.includes(" ") ? "lg-nowrap" : undefined;
 }
 
-function List({ items }: { items: Run[][] }) {
+/** Bulleted, or numbered from `start`, with anything nested beneath a point. */
+function List({ items, start }: { items: ListItem[]; start?: number }) {
+  const ListTag = start === undefined ? "ul" : "ol";
   return (
-    <ul className="lg-list">
+    <ListTag className="lg-list" start={start}>
       {items.map((item, i) => (
         <li key={i} className="lg-list-item">
-          <span className="lg-dot" aria-hidden="true" />
-          <span>
-            <Runs runs={item} />
-          </span>
+          {start === undefined ? (
+            <span className="lg-dot" aria-hidden="true" />
+          ) : (
+            <span className="lg-num" aria-hidden="true">
+              {start + i}.
+            </span>
+          )}
+          <div className="lg-list-words">
+            <Runs runs={item.runs} />
+            {item.blocks.length > 0 && (
+              <div className="lg-list-nested">
+                <Blocks blocks={item.blocks} />
+              </div>
+            )}
+          </div>
         </li>
       ))}
-    </ul>
+    </ListTag>
   );
 }
 
@@ -65,22 +88,23 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
 
           case "h3":
             return (
-              <h3 key={i} className="lg-h3">
+              <h3 key={i} id={block.id} className="lg-h3">
                 {block.text}
               </h3>
             );
 
           case "ul":
           case "dl":
-            return <List key={i} items={block.items} />;
+            return <List key={i} items={block.items.map((runs) => ({ runs, blocks: [] }))} />;
+
+          case "list":
+            return <List key={i} items={block.items} start={block.start} />;
 
           case "callout":
             return (
               <div key={i} className="lg-callout">
                 <span className="lg-eyebrow">Note</span>
-                <p>
-                  <Runs runs={block.runs} />
-                </p>
+                <Blocks blocks={block.blocks} />
               </div>
             );
 
@@ -92,7 +116,7 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
                     <tr>
                       {block.head.map((cell, c) => (
                         <th key={c} scope="col" className={noWrap(cell)}>
-                          {cell}
+                          <Runs runs={cell} />
                         </th>
                       ))}
                     </tr>
@@ -102,7 +126,7 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
                       <tr key={r}>
                         {row.map((cell, c) => (
                           <td key={c} className={noWrap(cell)}>
-                            {cell}
+                            <Runs runs={cell} />
                           </td>
                         ))}
                       </tr>

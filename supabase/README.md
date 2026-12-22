@@ -1,8 +1,8 @@
 # Supabase — the content manager's database
 
-The content manager at `/admin` reads and writes six collections here:
-newsletter posts (the blog), homepage case studies, the homepage hero, the
-team photos, the submissions the discovery wizard sends, and what the website
+The content manager at `/admin` reads and writes seven collections
+here: newsletter posts (the blog), homepage case studies, the homepage hero, the
+team photos, the policies, the submissions the discovery wizard sends, and what the website
 tells search engines and AI assistants about itself. All of those are editable
 except submissions, which are only read and deleted, since they are a record of
 what somebody sent.
@@ -20,6 +20,7 @@ what somebody sent.
 | `migrations/0007_case_study_corrections.sql` | Vertase's colour logo, and the names and photos for the three seeded quotes |
 | `migrations/0008_site_seo.sql` | The `site_settings` and `page_seo` tables behind **SEO & AI**, and the `site-assets` bucket holding the favicon and share pictures |
 | `migrations/0009_homepage_hero_team.sql` | The `homepage_hero` and `team_photos` tables behind **Hero** and **Team**, and the widening of `site-assets` to hold the hero recording |
+| `migrations/0010_policies.sql` | The `policies` table behind **Policies**, holding the 29 that were already on the site |
 
 The columns are the fields of the editors in the CMS handover, one for one.
 
@@ -41,11 +42,15 @@ The columns are the fields of the editors in the CMS handover, one for one.
    nothing to save to — the live pages still work, because they fall back to
    the wording written in `app/lib/seo/pages.ts`.
 
-   `0006`, `0007` and `0009` are safe to run on a database that is already
+   Skipping `0010` leaves **Policies** with nothing to save to — the live pages
+   still work, showing the copy committed in `app/lib/legal/policies-content.ts`.
+
+   `0006`, `0007`, `0009` and `0010` are safe to run on a database that is already
    live: they only add to it. `0006` and `0007` are also safe to run twice —
    `0007` only changes a value that is still the one `0003`/`0004` seeded, so
-   anything edited in the CMS since is left alone. `0009` creates tables, so
-   like `0001`–`0005` and `0008` it is run once and will refuse a second time.
+   anything edited in the CMS since is left alone. `0009` and `0010` create
+   tables, so like `0001`–`0005` and `0008` they are run once and will refuse a
+   second time.
 
 3. **Create the one editor account.** Authentication → Users → Add user. Give
    it the email you want to sign in with, set a password, and tick
@@ -77,6 +82,7 @@ the anon key. That key can:
 
 - read **published** posts, and nothing else from `posts` — a draft is
   invisible even to somebody who guesses its address;
+- read **published** policies, on the same terms;
 - read case studies;
 - read the site's search settings, which are by definition public — they are
   what the pages put in their own `<head>`;
@@ -166,14 +172,27 @@ only appear while no Supabase project is configured — on a fresh clone, so
 failed read shows the blog's own empty state, because lorem ipsum on the live
 site would be worse than an empty page.
 
+## Policies
+
+A policy's text is Markdown, stored exactly as it was typed or uploaded. The
+site reads it into a fixed set of shapes (`app/lib/legal/markdown.ts`) and never
+turns it into HTML.
+
+**The database is the only source once `0010` has been run.** The committed copy
+in `policies-content.ts` is shown only while the table does not exist. Any other
+failed read leaves the last good page up, rather than telling visitors a policy
+has gone.
+
+There are no separate PDF files any more. "Download PDF" prints the page, so the
+PDF always matches what the site says, and old `/policies/<name>.pdf` links open
+the policy itself. The original PDFs remain in the Simtec Policies folder and in
+this repository's history. Nothing here records who signed which version: if a
+signed copy matters, keep it outside the CMS.
+
+The Data Protection and Retention policy cannot be unpublished or deleted in the
+CMS, because the cookie notice on every page links to it.
+
 ## What is deliberately not here yet
-
-**Policies**, the remaining section in the CMS handover.
-
-The 30 policies are generated verbatim from the signed PDFs by
-`scripts/extract-legal-content`. Putting them in an editor would let the
-website drift from the documents people have actually signed, which needs a
-decision before it is built.
 
 Nothing notifies anybody when a discovery wizard is submitted. It arrives in
 `/admin` and waits to be found, so somebody has to look. Sending an email on

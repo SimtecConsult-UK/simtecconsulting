@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireEditor } from "../../../lib/auth";
 import { createClient } from "../../../lib/supabase/server";
-import { slugify } from "../../../lib/blog/slug";
+import { slugify } from "../../../lib/slug";
 import { validatePost } from "./limits";
 import type { SaveState } from "../../validation";
 import type { BlogBlock, FaqPair, Post } from "../../../lib/blog/types";

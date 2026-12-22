@@ -13,7 +13,7 @@ import { SEO_PAGES } from "./lib/seo/pages";
 export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const posts = await getSitemapPosts();
+  const [posts, policySlugs] = await Promise.all([getSitemapPosts(), getPolicySlugs()]);
 
   // The catalogue in seo/pages.ts lists every standalone public page.
   const pages = SEO_PAGES.filter(
@@ -23,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       (page.path !== ROUTES.blog || posts.length > 0)
   ).map((page) => ({ url: absoluteUrl(page.path) }));
 
-  const policies = getPolicySlugs().map((slug) => ({ url: absoluteUrl(policyHref(slug)) }));
+  const policies = policySlugs.map((slug) => ({ url: absoluteUrl(policyHref(slug)) }));
 
   const articles = posts.map((post) => ({
     url: absoluteUrl(postHref(post.slug)),

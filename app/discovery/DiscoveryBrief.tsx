@@ -1,7 +1,8 @@
 "use client";
 
 import { BriefPaper } from "./BriefPaper";
-import { briefFileName, printBrief } from "./printBrief";
+import { printAs } from "../lib/printAs";
+import { briefFileName } from "./briefFileName";
 import { type Answers, type ReviewSectionData } from "./data";
 import { SubmitButton, useBodyScrollLock, useEscapeKey } from "./ReviewShared";
 import type { SubmitStatus } from "./submission";
@@ -26,7 +27,7 @@ export function DiscoveryBrief({
 
   const company = answers.company as string | undefined;
   const projectName = answers.projectName as string | undefined;
-  const download = () => printBrief(briefFileName(company, projectName));
+  const download = () => printAs(briefFileName(company, projectName));
 
   return (
     <div className="dw-review-scrim dw-docscrim">

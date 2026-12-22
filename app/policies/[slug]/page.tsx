@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Nav } from "../../components/Nav";
 import { Footer } from "../../components/Footer";
-import { Blocks } from "../../components/legal/Blocks";
+import { DownloadPolicy } from "../../components/legal/DownloadPolicy";
+import { PolicyArticle } from "../../components/legal/PolicyArticle";
 import { ContentsNav } from "../../components/contents/ContentsNav";
-import { DownloadIcon } from "../../components/legal/icons";
 import { ibmPlexSans } from "../../lib/fonts";
-import { POLICY_COUNT } from "../../lib/legal/catalog";
 import {
   getPolicy,
   getPolicySlugs,
@@ -17,36 +15,26 @@ import {
 import { ROUTES, policyHref } from "../../lib/sections";
 import "../../components/legal/legal.css";
 
-/** The section that closes several policies with an approval and signature. */
-const SIGN_OFF_HEADING = "APPROVAL";
-
-export function generateStaticParams() {
-  return getPolicySlugs().map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getPolicySlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata(
   props: PageProps<"/policies/[slug]">
 ): Promise<Metadata> {
   const { slug } = await props.params;
-  const policy = getPolicy(slug);
+  const policy = await getPolicy(slug);
   if (!policy) return {};
   return {
     title: `${policy.title} — Simtec`,
-    description: policy.sourceTitle,
+    description: policy.description || undefined,
   };
 }
 
 export default async function PolicyPage(props: PageProps<"/policies/[slug]">) {
   const { slug } = await props.params;
-  const policy = getPolicy(slug);
+  const [policy, { siblings, total }] = await Promise.all([getPolicy(slug), getSiblings(slug)]);
   if (!policy) notFound();
-
-  const siblings = getSiblings(slug);
-  const signOff =
-    policy.sections.at(-1)?.heading === SIGN_OFF_HEADING
-      ? policy.sections.at(-1)
-      : undefined;
-  const sections = signOff ? policy.sections.slice(0, -1) : policy.sections;
 
   return (
     <>
@@ -55,6 +43,10 @@ export default async function PolicyPage(props: PageProps<"/policies/[slug]">) {
       <main className={`${ibmPlexSans.variable} lg-root lg-p`}>
         <div className="lg-band">
           <div className="lg-band-inner">
+            {/* Only on the saved PDF, where there is no site header above it. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/simtec-black.svg" alt="" className="lg-print-logo" />
+
             <div className="lg-crumbs">
               <Link href={ROUTES.home}>Home</Link>
               <span aria-hidden="true">/</span>
@@ -65,10 +57,7 @@ export default async function PolicyPage(props: PageProps<"/policies/[slug]">) {
 
             <div className="lg-p-title-row">
               <h1 className="lg-p-title">{policy.title}</h1>
-              <a className="lg-download-btn" href={policy.pdf} download>
-                <DownloadIcon />
-                Download PDF
-              </a>
+              <DownloadPolicy title={policy.title} />
             </div>
 
             <div className="lg-chips">
@@ -89,41 +78,7 @@ export default async function PolicyPage(props: PageProps<"/policies/[slug]">) {
 
         <div className="lg-p-content">
           <div className="lg-p-grid">
-            <article className="lg-p-card">
-              {policy.lede.length > 0 && (
-                <div className="lg-p-lede">
-                  <Blocks blocks={policy.lede} />
-                </div>
-              )}
-
-              {sections.map((section) => (
-                <section key={section.id} id={section.id} className="lg-p-section">
-                  <h2 className="lg-p-h2">{section.heading}</h2>
-                  <Blocks blocks={section.blocks} />
-                </section>
-              ))}
-
-              {signOff && (
-                <div id={signOff.id} className="lg-p-foot">
-                  <span className="lg-eyebrow">{signOff.heading}</span>
-                  <Blocks blocks={signOff.blocks} />
-                </div>
-              )}
-
-              {policy.details.length > 0 && (
-                <div className="lg-p-foot">
-                  <span className="lg-eyebrow">Document details</span>
-                  <dl className="lg-details">
-                    {policy.details.map((field) => (
-                      <Fragment key={field.label}>
-                        <dt>{field.label}</dt>
-                        <dd>{field.value}</dd>
-                      </Fragment>
-                    ))}
-                  </dl>
-                </div>
-              )}
-            </article>
+            <PolicyArticle policy={policy} />
 
             <aside className="lg-p-side">
               <div className="lg-p-sidecard lg-p-contents">
@@ -152,7 +107,7 @@ export default async function PolicyPage(props: PageProps<"/policies/[slug]">) {
                     </Link>
                   ))}
                   <Link href={ROUTES.policies} className="lg-p-other-all">
-                    View all {POLICY_COUNT} →
+                    View all {total} →
                   </Link>
                 </nav>
               </div>
